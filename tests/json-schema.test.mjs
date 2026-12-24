@@ -41,7 +41,8 @@ test('supports $ref, oneOf, nullable types, propertyNames and formats', () => {
   assert.ok(errors.some((e) => e.includes('/when') && e.includes('date-time')));
   assert.ok(errors.some((e) => e.includes('property name "Bad"')));
   assert.ok(errors.some((e) => e.includes('/map/ok')));
-  assert.ok(errors.some((e) => e.includes('/src') && e.includes('exactly one')));
+  assert.ok(errors.some((e) => e.includes('/src/url') && e.includes('uri')), 'oneOf reports the errors of the only branch of the right type');
+  assert.ok(compileSchema({ oneOf: [{ type: 'string' }, { type: 'integer' }] })(1.5).some((e) => e.includes('exactly one')));
 });
 
 test('rejects schemas that use keywords outside the supported subset', () => {
@@ -52,8 +53,8 @@ test('rejects schemas that use keywords outside the supported subset', () => {
 
 test('every bundled schema stays inside the supported subset', () => {
   const dir = path.join(ROOT, 'schemas');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.schema.json'));
-  assert.ok(files.length >= 2);
+  const files = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.schema.json'));
+  assert.ok(files.length >= 7, `found ${files.join(', ')}`);
   for (const file of files) {
     const schema = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
     assert.doesNotThrow(() => compileSchema(schema), file);

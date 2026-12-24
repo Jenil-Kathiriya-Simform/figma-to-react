@@ -46,3 +46,57 @@ export function makeReactViteProject(dir, { deps = {}, devDeps = {}, files = {} 
     fs.writeFileSync(path.join(dir, rel), content);
   }
 }
+
+export const FIXTURES = path.join(ROOT, 'tests', 'fixtures', 'figma');
+export const fixture = (name) => fs.readFileSync(path.join(FIXTURES, name), 'utf8');
+export const FILE_KEY = 'AbCdEfGhIjKlMnOpQrStUv';
+export const SESSION = '11111111-2222-3333-4444-555555555555';
+export const TOOL_PREFIX = 'mcp__claude_ai_Figma__';
+
+/** Environment for hook processes, without this session's own Claude Code variables. */
+function hookEnv(extra = {}) {
+  const env = { ...process.env, ...extra };
+  delete env.CLAUDE_PROJECT_DIR;
+  return env;
+}
+
+/** Runs a hook script with a JSON payload on stdin; returns { code, stdout, json }. */
+export function runHook(script, payload, { env } = {}) {
+  const res = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'hooks', script)], {
+    input: typeof payload === 'string' ? payload : JSON.stringify(payload),
+    encoding: 'utf8',
+    env: hookEnv(env),
+  });
+  let json = null;
+  try {
+    json = res.stdout ? JSON.parse(res.stdout) : null;
+  } catch {
+    json = undefined;
+  }
+  return { code: res.status, stdout: res.stdout, stderr: res.stderr, json };
+}
+
+/** A React + Vite project with initialized .figma-to-react state. */
+export function setupApp(t) {
+  const dir = tempDir(t);
+  makeReactViteProject(dir);
+  const res = runScript('init-state.mjs', ['--dir', dir, '--mode', 'adopted']);
+  if (res.code !== 0) throw new Error(`init-state failed: ${JSON.stringify(res.json)}`);
+  return dir;
+}
+
+/** Simulates the PostToolUse hook firing after a Figma tool call. */
+export function capture(dir, tool, nodeId, text, { session = SESSION, fileKey = FILE_KEY, extraInput = {}, response } = {}) {
+  return runHook('capture.mjs', {
+    session_id: session,
+    cwd: dir,
+    hook_event_name: 'PostToolUse',
+    tool_name: `${TOOL_PREFIX}${tool}`,
+    tool_input: { fileKey, nodeId, ...extraInput },
+    tool_response: response ?? [{ type: 'text', text }],
+  });
+}
+
+export function startSession(dir, { session = SESSION, fileKey = FILE_KEY } = {}) {
+  return runScript('extract/session.mjs', ['start', '--dir', dir, '--session', session, '--file-key', fileKey]);
+}

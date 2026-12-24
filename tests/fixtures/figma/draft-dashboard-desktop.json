@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "chunkId": "dashboard-desktop",
+  "ref": "20:1",
+  "page": {
+    "title": "Dashboard",
+    "sections": [
+      { "name": "Sidebar", "role": "nav", "ref": "20:2", "components": ["Sidebar"] },
+      { "name": "Stats", "role": "grid", "ref": "20:3", "components": ["Stat Card", "Stat Card"] }
+    ],
+    "states": { "loading": false, "empty": false, "error": false },
+    "dataNeeds": [{ "name": "stats", "kind": "query", "fields": ["revenue", "orders"] }],
+    "links": [{ "to": "Settings", "trigger": { "kind": "menu", "label": "Settings" } }],
+    "menus": [{ "name": "Main navigation", "placement": "sidebar", "items": [{ "label": "Overview", "to": "Dashboard" }, { "label": "Settings", "to": "Settings" }] }]
+  },
+  "components": [
+    { "name": "Sidebar", "level": "organism", "ref": "20:2", "uses": ["Nav Item"] },
+    { "name": "Stat Card", "level": "molecule", "ref": "20:4", "props": [{ "name": "label", "type": "string", "required": true }, { "name": "value", "type": "string", "required": true }] },
+    { "name": "Primary Stat Card", "level": "molecule", "ref": "20:9" }
+  ],
+  "assets": [],
+  "openQuestions": []
+}

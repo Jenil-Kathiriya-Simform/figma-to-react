@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "chunkId": "login-error-desktop",
+  "ref": "12:450",
+  "page": {
+    "title": "Sign in (error)",
+    "sections": [{ "name": "Login Card", "role": "form", "components": ["Input, State=Error", "Button/Primary"] }],
+    "forms": [{ "name": "Sign in", "fields": [{ "label": "Email", "type": "email", "required": true }] }],
+    "states": { "error": true }
+  },
+  "components": [
+    { "name": "Input, State=Error", "level": "atom", "ref": "12:452", "states": ["error"], "props": [{ "name": "error", "type": "string", "required": false }] },
+    { "name": "Button/Primary", "level": "atom", "ref": "12:357" }
+  ],
+  "assets": [],
+  "openQuestions": []
+}

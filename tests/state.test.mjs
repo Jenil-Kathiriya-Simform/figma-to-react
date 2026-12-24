@@ -30,7 +30,7 @@ test('read returns a document; validate passes for fresh state', (t) => {
   const v = runScript('state.mjs', ['validate', 'all', '--dir', dir]);
   assert.equal(v.code, 0);
   assert.equal(v.json.results.config.status, 'valid');
-  assert.equal(v.json.results.tokens.status, 'no-schema');
+  assert.equal(v.json.results.tokens.status, 'missing');
 });
 
 test('merge applies a valid patch and sets updatedAt', (t) => {

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figma-to-react/internal/extraction-plan.schema.json",
+  "title": "Extraction plan (internal)",
+  "description": "Written by scripts/extract/plan.mjs to .figma-to-react/cache/plan.json from the design outline. Lists the screens, how they are grouped into pages, the work chunks and the estimated design-source calls.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "createdAt", "system", "fileRef", "root", "mode", "thresholds", "screens", "libraries", "chunks", "variableSources", "uncovered", "estimate"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "refreshedAt": { "type": "string", "format": "date-time" },
+    "system": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "fileRef": { "type": "string", "minLength": 1 },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "name", "type", "nodeCount", "hash"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "nodeCount": { "type": "integer", "minimum": 1 },
+        "hash": { "$ref": "#/$defs/hash" }
+      }
+    },
+    "mode": { "enum": ["full", "lean"], "description": "lean = reference code only for one frame per page; screenshots for every frame" },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxNodes", "maxHeight", "minSectionNodes"],
+      "properties": {
+        "maxNodes": { "type": "integer", "minimum": 1 },
+        "maxHeight": { "type": "integer", "minimum": 1 },
+        "minSectionNodes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "name", "group", "breakpoint", "theme", "width", "height", "nodeCount", "hash", "primary"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "group": { "$ref": "#/$defs/id" },
+          "groupName": { "type": "string" },
+          "breakpoint": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "theme": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "width": { "type": "number" },
+          "height": { "type": "number" },
+          "nodeCount": { "type": "integer", "minimum": 1 },
+          "hash": { "$ref": "#/$defs/hash" },
+          "primary": { "type": "boolean", "description": "The frame whose reference code describes the page in lean mode" }
+        }
+      }
+    },
+    "libraries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "name", "type", "nodeCount", "hash"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "nodeCount": { "type": "integer", "minimum": 1 },
+          "hash": { "$ref": "#/$defs/hash" }
+        }
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "ref", "name", "nodeCount", "hash", "calls"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["screen", "section", "library"] },
+          "ref": { "type": "string", "minLength": 1 },
+          "screenRef": { "type": "string", "description": "The frame a screen or section chunk belongs to" },
+          "group": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "nodeCount": { "type": "integer", "minimum": 1 },
+          "height": { "type": ["number", "null"] },
+          "hash": { "$ref": "#/$defs/hash" },
+          "calls": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["designContext"],
+            "properties": {
+              "designContext": { "type": "integer", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "variableSources": {
+      "description": "Nodes to read design variables from, one per theme",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "theme"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "theme": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        }
+      }
+    },
+    "uncovered": {
+      "description": "Small nodes in split frames that get no reference-code call; the screenshot covers them",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "name", "screenRef"],
+        "properties": {
+          "ref": { "type": "string" },
+          "name": { "type": "string" },
+          "screenRef": { "type": "string" }
+        }
+      }
+    },
+    "estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["byTool", "total", "cached", "remaining", "alternative"],
+      "properties": {
+        "byTool": { "$ref": "#/$defs/counts" },
+        "total": { "type": "integer", "minimum": 0 },
+        "cached": { "type": "integer", "minimum": 0, "description": "Calls already answered from the local cache" },
+        "remaining": { "type": "integer", "minimum": 0 },
+        "alternative": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "total", "remaining"],
+          "properties": {
+            "mode": { "enum": ["full", "lean"] },
+            "total": { "type": "integer", "minimum": 0 },
+            "remaining": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "changes": {
+      "description": "Set by a refresh: which chunks changed since the previous plan",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changed", "added", "removed", "unchanged"],
+      "properties": {
+        "changed": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "added": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "removed": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "unchanged": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metadata", "variables", "designContext", "screenshot"],
+      "properties": {
+        "metadata": { "type": "integer", "minimum": 0 },
+        "variables": { "type": "integer", "minimum": 0 },
+        "designContext": { "type": "integer", "minimum": 0 },
+        "screenshot": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

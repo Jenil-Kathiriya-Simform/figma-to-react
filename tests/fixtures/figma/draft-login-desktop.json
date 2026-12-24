@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "chunkId": "login-desktop",
+  "ref": "12:345",
+  "page": {
+    "title": "Sign in",
+    "description": "Email and password sign-in form.",
+    "routeHint": "/login",
+    "access": { "value": "guest", "confidence": "high", "reason": "Sign-in form for signed-out users" },
+    "sections": [
+      { "name": "Header", "role": "header", "ref": "12:346", "bbox": { "x": 0, "y": 0, "width": 1440, "height": 80 }, "components": ["Logo"] },
+      { "name": "Login Card", "role": "form", "ref": "12:350", "bbox": { "x": 520, "y": 200, "width": 400, "height": 520 }, "components": ["Input, State=Default", "Checkbox", "Button/Primary"] }
+    ],
+    "forms": [
+      {
+        "name": "Sign in",
+        "submitLabel": "Sign in",
+        "action": "sign in",
+        "fields": [
+          { "label": "Email", "type": "email", "placeholder": "you@example.com", "required": true, "validation": { "format": "email" } },
+          { "label": "Password", "type": "password", "required": true, "validation": { "minLength": 8 } },
+          { "name": "remember", "label": "Remember me", "type": "checkbox", "required": false }
+        ]
+      }
+    ],
+    "states": { "loading": false, "empty": false, "error": false },
+    "dataNeeds": [{ "name": "login", "kind": "mutation", "description": "Exchange credentials for a session", "fields": ["email", "password"] }],
+    "links": [
+      { "to": "Sign up", "trigger": { "kind": "link", "label": "Sign up" }, "confidence": "low" },
+      { "to": "Dashboard", "trigger": { "kind": "submit", "label": "Sign in" }, "confidence": "high" }
+    ],
+    "menus": []
+  },
+  "components": [
+    {
+      "name": "Input, State=Default",
+      "level": "atom",
+      "description": "Labelled text input.",
+      "ref": "12:353",
+      "props": [
+        { "name": "label", "type": "string", "required": true },
+        { "name": "placeholder", "type": "string", "required": false },
+        { "name": "type", "type": "enum", "values": ["text", "email", "password"], "required": false, "default": "text" }
+      ],
+      "states": ["default", "focus", "error", "disabled"],
+      "tokens": ["color:border/default", "radius:radius/md", "typography:body/regular"]
+    },
+    { "name": "Checkbox", "level": "atom", "ref": "12:355", "props": [{ "name": "label", "type": "string", "required": true }], "states": ["default", "checked"] },
+    {
+      "name": "Button/Primary",
+      "level": "atom",
+      "ref": "12:357",
+      "props": [{ "name": "children", "type": "node", "required": true }],
+      "states": ["default", "hover", "disabled", "loading"],
+      "tokens": ["color:primary/500", "radius:radius/md"]
+    },
+    { "name": "Logo", "level": "atom", "ref": "12:347", "props": [], "assets": ["Logo mark"] },
+    { "name": "Login Card", "level": "organism", "ref": "12:350", "props": [], "uses": ["Input", "Checkbox", "Button"] }
+  ],
+  "assets": [{ "name": "Logo mark", "kind": "logo", "format": "svg", "ref": "12:347", "width": 120, "height": 32, "alt": "Acme" }],
+  "openQuestions": [{ "topic": "navigation", "question": "Is there a separate sign-up page?", "options": ["Yes", "No"] }]
+}

@@ -1,0 +1,16 @@
+<frame id="12:345" name="Login - Desktop" x="0" y="0" width="1440" height="1024">
+  <frame id="12:346" name="Header" x="0" y="0" width="1440" height="80">
+    <instance id="12:347" name="Logo" x="40" y="24" width="120" height="32" />
+    <text id="12:348" name="Sign up" x="1300" y="28" width="100" height="24" />
+  </frame>
+  <frame id="12:350" name="Login Card" x="520" y="200" width="400" height="520">
+    <text id="12:351" name="Welcome back" x="32" y="32" width="336" height="40" />
+    <text id="12:352" name="Sign in to continue" x="32" y="80" width="336" height="24" />
+    <instance id="12:353" name="Input, State=Default" x="32" y="136" width="336" height="72" />
+    <instance id="12:354" name="Input, State=Default" x="32" y="224" width="336" height="72" />
+    <instance id="12:355" name="Checkbox" x="32" y="312" width="140" height="24" />
+    <text id="12:356" name="Forgot password?" x="240" y="312" width="128" height="24" />
+    <instance id="12:357" name="Button/Primary" x="32" y="368" width="336" height="48" />
+    <text id="12:358" name="Don&apos;t have an account? Sign up" x="32" y="448" width="336" height="24" />
+  </frame>
+</frame>

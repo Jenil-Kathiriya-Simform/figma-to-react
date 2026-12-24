@@ -1,0 +1,31 @@
+const imgLogo = "http://localhost:3845/assets/0f1e2d.svg";
+
+export default function LoginDesktop() {
+  return (
+    <div className="bg-[var(--surface\/default,#ffffff)] relative size-full" data-name="Login - Desktop" data-node-id="12:345">
+      <div className="absolute flex items-center justify-between left-0 top-0 w-[1440px] h-[80px] px-[40px]" data-name="Header" data-node-id="12:346">
+        <img alt="" className="h-[32px] w-[120px]" src={imgLogo} />
+        <p className="font-['Inter:Medium',sans-serif] text-[14px] leading-[20px] text-[var(--primary\/500,#3b82f6)]">Sign up</p>
+      </div>
+      <div className="absolute bg-[var(--surface\/default,#ffffff)] flex flex-col gap-[var(--spacing\/6,24px)] left-[520px] p-[32px] rounded-[var(--radius\/md,8px)] shadow-[0px_4px_12px_0px_rgba(0,0,0,0.1)] top-[200px] w-[400px]" data-name="Login Card" data-node-id="12:350">
+        <p className="font-['Inter:Bold',sans-serif] text-[32px] leading-[40px] text-[var(--text\/primary,#111827)]">Welcome back</p>
+        <p className="font-['Inter:Regular',sans-serif] text-[16px] leading-[24px] text-[var(--text\/muted,#6b7280)]">Sign in to continue</p>
+        <div className="flex flex-col gap-[8px]" data-name="Input" data-node-id="12:353">
+          <p className="font-['Inter:Medium',sans-serif] text-[14px] leading-[20px] text-[#374151]">Email</p>
+          <div className="border border-[var(--border\/default,#e5e7eb)] rounded-[var(--radius\/md,8px)] px-[12px] py-[10px]">
+            <p className="font-['Inter:Regular',sans-serif] text-[16px] leading-[24px] text-[#9ca3af]">you@example.com</p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-[8px]" data-name="Input" data-node-id="12:354">
+          <p className="font-['Inter:Medium',sans-serif] text-[14px] leading-[20px] text-[#374151]">Password</p>
+          <div className="border border-[var(--border\/default,#e5e7eb)] rounded-[var(--radius\/md,8px)] px-[12px] py-[10px]">
+            <p className="font-['Inter:Regular',sans-serif] text-[16px] leading-[24px] text-[#9ca3af]">••••••••</p>
+          </div>
+        </div>
+        <button className="bg-[var(--primary\/500,#3b82f6)] rounded-[var(--radius\/md,8px)] h-[48px]" data-name="Button/Primary" data-node-id="12:357">
+          <p className="font-['Inter:Medium',sans-serif] text-[14px] leading-[20px] text-[#ffffff]">Sign in</p>
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -38,4 +38,6 @@ src/
 - Every page renders `<PageMeta>` with a title and description, and exactly one `<h1>`.
 - `data-source-id` attributes link page sections to design nodes for validation. They are removed from
   production builds automatically.
-- Mock data lives behind the API layer: set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL` to use a real API.
+- Mock data lives behind the API layer and is opt-in: `.env.development` sets `VITE_USE_MOCKS=true` for
+  `npm run dev`. Production builds call `VITE_API_BASE_URL` and don't include the mock code unless
+  `VITE_USE_MOCKS=true` is set for that build.

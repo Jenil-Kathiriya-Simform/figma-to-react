@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figma-to-react/pages.schema.json",
+  "title": "Pages and navigation",
+  "description": "App pages (one per screen, merged across breakpoints), their routes, access level, sections, forms, states and data needs, plus the navigation between them. Source-agnostic: design references live in sourceRef(s).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "pages", "navigation"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "route", "access", "title", "description", "frames", "sections", "components", "modals", "forms", "states", "dataNeeds", "missingBreakpoints", "sourceRefs"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]{0,63}$", "description": "PascalCase page component name without the Page suffix" },
+          "route": { "type": "string", "pattern": "^/([A-Za-z0-9._~:-]+(/[A-Za-z0-9._~:-]+)*)?$|^\\*$" },
+          "access": { "enum": ["public", "guest", "protected"], "description": "guest = only when signed out (login, sign-up); protected = only when signed in" },
+          "accessConfidence": { "enum": ["high", "low"], "description": "low = guessed; ask the user" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 1000 },
+          "frames": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["breakpoint", "width", "height", "sourceRef"],
+              "properties": {
+                "breakpoint": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+                "theme": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+                "width": { "type": "number", "minimum": 1 },
+                "height": { "type": "number", "minimum": 1 },
+                "screenshot": { "type": ["string", "null"], "description": "Path relative to .figma-to-react/" },
+                "sourceRef": { "$ref": "#/$defs/sourceRef" }
+              }
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "components"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "role": { "enum": ["header", "nav", "hero", "main", "form", "list", "grid", "aside", "footer", "dialog", "other"] },
+                "sourceRef": { "$ref": "#/$defs/sourceRef" },
+                "bbox": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["x", "y", "width", "height"],
+                  "properties": {
+                    "x": { "type": "number" },
+                    "y": { "type": "number" },
+                    "width": { "type": "number", "minimum": 0 },
+                    "height": { "type": "number", "minimum": 0 }
+                  }
+                },
+                "components": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+              }
+            }
+          },
+          "components": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "description": "All component ids used on the page" },
+          "modals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "trigger": { "type": "string", "maxLength": 200 },
+                "sourceRef": { "$ref": "#/$defs/sourceRef" }
+              }
+            }
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "fields"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "submitLabel": { "type": "string", "maxLength": 80 },
+                "action": { "type": "string", "maxLength": 200, "description": "What submitting does, e.g. sign in" },
+                "fields": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "label", "type", "required"],
+                    "properties": {
+                      "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+                      "label": { "type": "string", "maxLength": 120 },
+                      "type": { "enum": ["text", "email", "password", "number", "tel", "url", "search", "date", "time", "textarea", "select", "checkbox", "radio", "switch", "file", "otp", "other"] },
+                      "placeholder": { "type": "string", "maxLength": 200 },
+                      "required": { "type": "boolean" },
+                      "validation": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "minLength": { "type": "integer", "minimum": 0 },
+                          "maxLength": { "type": "integer", "minimum": 0 },
+                          "min": { "type": "number" },
+                          "max": { "type": "number" },
+                          "pattern": { "type": "string", "maxLength": 300 },
+                          "format": { "enum": ["email", "url", "phone", "date"] },
+                          "matches": { "type": "string", "description": "Name of a field this must equal, e.g. confirm password" }
+                        }
+                      },
+                      "options": { "type": "array", "items": { "type": "string", "maxLength": 120 } },
+                      "helpText": { "type": "string", "maxLength": 300 }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["loading", "empty", "error"],
+            "properties": {
+              "loading": { "$ref": "#/$defs/stateDesign" },
+              "empty": { "$ref": "#/$defs/stateDesign" },
+              "error": { "$ref": "#/$defs/stateDesign" }
+            }
+          },
+          "dataNeeds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "kind"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+                "kind": { "enum": ["query", "mutation"] },
+                "description": { "type": "string", "maxLength": 300 },
+                "fields": { "type": "array", "items": { "type": "string", "maxLength": 80 } }
+              }
+            }
+          },
+          "missingBreakpoints": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" }, "uniqueItems": true },
+          "sourceRefs": { "$ref": "#/$defs/sourceRefs" },
+          "notes": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["links", "menus"],
+      "properties": {
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "trigger"],
+            "properties": {
+              "from": { "$ref": "#/$defs/id" },
+              "to": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Page id, or an external URL" },
+              "trigger": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "label"],
+                "properties": {
+                  "kind": { "enum": ["link", "button", "menu", "submit", "back", "logo", "other"] },
+                  "label": { "type": "string", "maxLength": 120 }
+                }
+              },
+              "confidence": { "enum": ["high", "low"] }
+            }
+          }
+        },
+        "menus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "items"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string", "maxLength": 120 },
+              "placement": { "enum": ["header", "sidebar", "footer", "tabbar", "drawer", "other"] },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["label", "to"],
+                  "properties": {
+                    "label": { "type": "string", "maxLength": 120 },
+                    "to": { "type": "string", "maxLength": 300 }
+                  }
+                }
+              },
+              "pages": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "description": "Pages that show this menu" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+    "sourceRef": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["system", "ref"],
+        "properties": {
+          "system": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "ref": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "label": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "stateDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["designed"],
+      "properties": {
+        "designed": { "type": "boolean", "description": "true when the design shows this state" },
+        "sourceRef": { "$ref": "#/$defs/sourceRef" },
+        "notes": { "type": "string", "maxLength": 300 }
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figma-to-react/components.schema.json",
+  "title": "Component inventory",
+  "description": "Reusable UI components and assets found in the design, deduplicated, with props, variants, states and where they are used. Source-agnostic: design references live in sourceRefs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "components", "assets"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "level", "description", "props", "variantProps", "states", "uses", "tokens", "assets", "sourceRefs", "usedIn"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]{0,63}$", "description": "PascalCase React component name" },
+          "level": { "enum": ["atom", "molecule", "organism", "template"] },
+          "description": { "type": "string", "maxLength": 1000 },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type", "required"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+                "type": { "enum": ["string", "number", "boolean", "enum", "node", "callback", "icon", "image", "other"] },
+                "values": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Allowed values when type is enum" },
+                "required": { "type": "boolean" },
+                "default": { "type": ["string", "number", "boolean", "null"] },
+                "description": { "type": "string", "maxLength": 300 }
+              }
+            }
+          },
+          "variantProps": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Names of props that select a visual variant" },
+          "states": {
+            "type": "array",
+            "items": { "enum": ["default", "hover", "focus", "focus-visible", "active", "pressed", "disabled", "loading", "error", "success", "selected", "checked", "open", "empty", "readonly"] },
+            "uniqueItems": true
+          },
+          "slots": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" }, "uniqueItems": true },
+          "uses": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "description": "Ids of child components" },
+          "tokens": { "type": "array", "items": { "type": "string", "pattern": "^(color|typography|spacing|radius|shadow):[a-z0-9][a-z0-9_/-]*$" }, "uniqueItems": true },
+          "assets": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+          "sourceRefs": { "$ref": "#/$defs/sourceRefs" },
+          "usedIn": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "description": "Page ids" },
+          "variantsSeen": { "type": "array", "items": { "type": "string", "maxLength": 200 }, "uniqueItems": true, "description": "Raw variant labels seen in the design, e.g. Size=Large, State=Hover" },
+          "aliases": { "type": "array", "items": { "type": "string", "maxLength": 120 }, "uniqueItems": true, "description": "Other names merged into this component" },
+          "notes": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "kind", "format", "sourceRefs", "usedBy"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "kind": { "enum": ["icon", "image", "illustration", "logo", "background"] },
+          "format": { "enum": ["svg", "png", "jpg", "webp", "gif", "unknown"] },
+          "file": { "type": "string", "description": "Path relative to the app root, once downloaded" },
+          "width": { "type": "number", "minimum": 0 },
+          "height": { "type": "number", "minimum": 0 },
+          "alt": { "type": "string", "maxLength": 300, "description": "Empty string = decorative" },
+          "sourceRefs": { "$ref": "#/$defs/sourceRefs" },
+          "usedBy": { "type": "array", "items": { "type": "string", "pattern": "^(component|page):[a-z0-9][a-z0-9-]*$" }, "uniqueItems": true }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["system", "ref"],
+        "properties": {
+          "system": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "ref": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "label": { "type": "string", "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

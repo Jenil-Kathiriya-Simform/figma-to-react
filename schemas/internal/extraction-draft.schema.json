@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figma-to-react/internal/extraction-draft.schema.json",
+  "title": "Extraction draft (internal)",
+  "description": "What the figma-extractor agent records for one chunk, in .figma-to-react/cache/drafts/<chunkId>.json. scripts/extract/merge.mjs combines all drafts into components.json and pages.json. Names are as seen in the design; merge normalizes and deduplicates them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "chunkId", "ref", "page", "components", "assets", "openQuestions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "chunkId": { "$ref": "#/$defs/id" },
+    "ref": { "type": "string", "minLength": 1, "description": "Node the chunk covers" },
+    "page": {
+      "description": "Page facts visible in this chunk. null for component-library chunks.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sections"],
+          "properties": {
+            "title": { "type": "string", "maxLength": 120, "description": "Human page title, e.g. Sign in" },
+            "description": { "type": "string", "maxLength": 1000 },
+            "routeHint": { "type": "string", "maxLength": 200, "description": "Route suggested by the design, e.g. /login" },
+            "access": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "confidence", "reason"],
+              "properties": {
+                "value": { "enum": ["public", "guest", "protected"] },
+                "confidence": { "enum": ["high", "low"] },
+                "reason": { "type": "string", "maxLength": 300 }
+              }
+            },
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "components"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                  "role": { "enum": ["header", "nav", "hero", "main", "form", "list", "grid", "aside", "footer", "dialog", "other"] },
+                  "ref": { "type": "string" },
+                  "bbox": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["x", "y", "width", "height"],
+                    "properties": {
+                      "x": { "type": "number" },
+                      "y": { "type": "number" },
+                      "width": { "type": "number", "minimum": 0 },
+                      "height": { "type": "number", "minimum": 0 }
+                    }
+                  },
+                  "components": { "type": "array", "items": { "$ref": "#/$defs/componentName" }, "description": "Component names used in the section, top to bottom" }
+                }
+              }
+            },
+            "modals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                  "trigger": { "type": "string", "maxLength": 200 },
+                  "ref": { "type": "string" }
+                }
+              }
+            },
+            "forms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "fields"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                  "submitLabel": { "type": "string", "maxLength": 80 },
+                  "action": { "type": "string", "maxLength": 200 },
+                  "fields": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["label", "type", "required"],
+                      "properties": {
+                        "name": { "type": "string", "maxLength": 64 },
+                        "label": { "type": "string", "maxLength": 120 },
+                        "type": { "enum": ["text", "email", "password", "number", "tel", "url", "search", "date", "time", "textarea", "select", "checkbox", "radio", "switch", "file", "otp", "other"] },
+                        "placeholder": { "type": "string", "maxLength": 200 },
+                        "required": { "type": "boolean" },
+                        "validation": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "minLength": { "type": "integer", "minimum": 0 },
+                            "maxLength": { "type": "integer", "minimum": 0 },
+                            "min": { "type": "number" },
+                            "max": { "type": "number" },
+                            "pattern": { "type": "string", "maxLength": 300 },
+                            "format": { "enum": ["email", "url", "phone", "date"] },
+                            "matches": { "type": "string", "maxLength": 64 }
+                          }
+                        },
+                        "options": { "type": "array", "items": { "type": "string", "maxLength": 120 } },
+                        "helpText": { "type": "string", "maxLength": 300 }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "states": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "loading": { "type": "boolean" },
+                "empty": { "type": "boolean" },
+                "error": { "type": "boolean" }
+              }
+            },
+            "dataNeeds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "kind"],
+                "properties": {
+                  "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+                  "kind": { "enum": ["query", "mutation"] },
+                  "description": { "type": "string", "maxLength": 300 },
+                  "fields": { "type": "array", "items": { "type": "string", "maxLength": 80 } }
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["to", "trigger"],
+                "properties": {
+                  "to": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Target screen name as seen in the design, a route, or an external URL" },
+                  "trigger": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["kind", "label"],
+                    "properties": {
+                      "kind": { "enum": ["link", "button", "menu", "submit", "back", "logo", "other"] },
+                      "label": { "type": "string", "maxLength": 120 }
+                    }
+                  },
+                  "confidence": { "enum": ["high", "low"] }
+                }
+              }
+            },
+            "menus": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "items"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                  "placement": { "enum": ["header", "sidebar", "footer", "tabbar", "drawer", "other"] },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["label", "to"],
+                      "properties": {
+                        "label": { "type": "string", "maxLength": 120 },
+                        "to": { "type": "string", "maxLength": 300 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "level"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Name as in the design, e.g. Button/Primary or Button, Size=Large" },
+          "level": { "enum": ["atom", "molecule", "organism", "template"] },
+          "description": { "type": "string", "maxLength": 1000 },
+          "ref": { "type": "string", "description": "Main component node, or an instance when the main is elsewhere" },
+          "variants": { "type": "array", "items": { "type": "string", "maxLength": 200 }, "description": "Variant labels, e.g. Size=Large" },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type", "required"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+                "type": { "enum": ["string", "number", "boolean", "enum", "node", "callback", "icon", "image", "other"] },
+                "values": { "type": "array", "items": { "type": "string" } },
+                "required": { "type": "boolean" },
+                "default": { "type": ["string", "number", "boolean", "null"] },
+                "description": { "type": "string", "maxLength": 300 }
+              }
+            }
+          },
+          "variantProps": { "type": "array", "items": { "type": "string" } },
+          "states": {
+            "type": "array",
+            "items": { "enum": ["default", "hover", "focus", "focus-visible", "active", "pressed", "disabled", "loading", "error", "success", "selected", "checked", "open", "empty", "readonly"] }
+          },
+          "slots": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" } },
+          "uses": { "type": "array", "items": { "$ref": "#/$defs/componentName" } },
+          "tokens": { "type": "array", "items": { "type": "string", "pattern": "^(color|typography|spacing|radius|shadow):[a-z0-9][a-z0-9_/-]*$" } },
+          "assets": { "type": "array", "items": { "type": "string", "maxLength": 120 }, "description": "Asset names" },
+          "notes": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "kind": { "enum": ["icon", "image", "illustration", "logo", "background"] },
+          "format": { "enum": ["svg", "png", "jpg", "webp", "gif", "unknown"] },
+          "ref": { "type": "string" },
+          "width": { "type": "number", "minimum": 0 },
+          "height": { "type": "number", "minimum": 0 },
+          "alt": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "question"],
+        "properties": {
+          "topic": { "enum": ["route", "access", "component", "navigation", "data", "form", "breakpoint", "other"] },
+          "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "options": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 120 } }
+        }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 2000 }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+    "componentName": { "type": "string", "minLength": 1, "maxLength": 200 }
+  }
+}

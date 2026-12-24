@@ -197,12 +197,20 @@ function check(schema, value, path, root, errors) {
     if (!ok) errors.push(`${path || '/'}: does not match any allowed shape`);
   }
   if (schema.oneOf) {
-    const count = schema.oneOf.filter((sub) => {
+    const results = schema.oneOf.map((sub) => {
       const e = [];
       check(sub, value, path, root, e);
-      return e.length === 0;
-    }).length;
-    if (count !== 1) errors.push(`${path || '/'}: must match exactly one allowed shape (matched ${count})`);
+      return e;
+    });
+    const count = results.filter((e) => e.length === 0).length;
+    if (count !== 1) {
+      // When only one branch accepts the value's type, its errors say what is wrong.
+      const typed = schema.oneOf
+        .map((sub, i) => ({ sub, e: results[i] }))
+        .filter(({ sub }) => sub.type === undefined || [].concat(sub.type).some((t) => typeMatches(t, value)));
+      if (count === 0 && typed.length === 1) errors.push(...typed[0].e);
+      else errors.push(`${path || '/'}: must match exactly one allowed shape (matched ${count})`);
+    }
   }
   if (schema.not !== undefined) {
     const e = [];

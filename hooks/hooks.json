@@ -1,0 +1,54 @@
+{
+  "description": "figma-to-react: save Figma read responses to the app's .figma-to-react/cache while an extract command holds the capture lock, and remove stale locks when sessions start or end.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^mcp__.*[Ff][Ii][Gg][Mm][Aa].*__(get_metadata|get_variable_defs|get_design_context|get_screenshot|download_assets)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/capture.mjs"],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^mcp__.*[Ff][Ii][Gg][Mm][Aa].*__(get_metadata|get_variable_defs|get_design_context|get_screenshot|download_assets)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/capture.mjs"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session.mjs"],
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session.mjs"]
+          }
+        ]
+      }
+    ]
+  }
+}

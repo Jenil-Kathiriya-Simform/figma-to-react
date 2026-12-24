@@ -1,0 +1,1 @@
+{"Primary/500":"#60A5FA","Text/Primary":"#F9FAFB","Surface/Default":"#111827"}

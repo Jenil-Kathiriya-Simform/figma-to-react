@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "chunkId": "lib-button",
+  "ref": "50:2",
+  "page": null,
+  "components": [
+    {
+      "name": "Button",
+      "level": "atom",
+      "description": "Primary and secondary buttons.",
+      "ref": "50:2",
+      "variants": ["Variant=Primary, Size=Large", "Variant=Secondary, Size=Large"],
+      "props": [
+        { "name": "variant", "type": "enum", "values": ["primary", "secondary"], "required": false, "default": "primary" },
+        { "name": "size", "type": "enum", "values": ["large"], "required": false, "default": "large" }
+      ],
+      "variantProps": ["variant", "size"],
+      "states": ["default", "hover", "disabled"]
+    }
+  ],
+  "assets": [],
+  "openQuestions": []
+}

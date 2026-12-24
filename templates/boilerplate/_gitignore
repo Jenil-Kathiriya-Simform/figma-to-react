@@ -8,10 +8,10 @@ playwright-report/
 test-results/
 blob-report/
 
-# Environment (commit .env.example only)
+# Environment: .env.example and .env.development are committed; local overrides are not
 .env
-.env.*
-!.env.example
+.env.local
+.env.*.local
 
 # figma-to-react local state (design cache, screenshots, reports)
 .figma-to-react/
