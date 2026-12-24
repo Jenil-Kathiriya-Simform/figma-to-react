@@ -1,0 +1,5 @@
+/*
+ * Web fonts. /figma-to-react:extract lists the fonts the design uses and asks how
+ * to provide each one (Fontsource package, self-hosted files in public/fonts, or a
+ * fallback stack). The chosen @font-face rules or imports go here.
+ */

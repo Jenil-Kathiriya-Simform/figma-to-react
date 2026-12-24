@@ -1,0 +1,7 @@
+dist
+node_modules
+playwright-report
+test-results
+blob-report
+.figma-to-react
+package-lock.json

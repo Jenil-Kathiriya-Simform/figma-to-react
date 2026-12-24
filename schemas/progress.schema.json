@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figma-to-react/progress.schema.json",
+  "title": "Design-to-code progress",
+  "description": "What has been extracted, built and validated. Every command reads this to resume after an interruption. Status 'outdated' means a refresh changed something the item depends on, so it must be rebuilt even though it was done.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "steps", "items", "extraction"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "steps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["init", "extract", "tokens", "components", "pages", "validation"],
+      "properties": {
+        "init": { "$ref": "#/$defs/step" },
+        "extract": { "$ref": "#/$defs/step" },
+        "tokens": { "$ref": "#/$defs/step" },
+        "components": { "$ref": "#/$defs/step" },
+        "pages": { "$ref": "#/$defs/step" },
+        "validation": { "$ref": "#/$defs/step" }
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chunks", "components", "pages"],
+      "properties": {
+        "chunks": {
+          "description": "Extraction work units, keyed by chunk id",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/item" }
+        },
+        "components": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/item" }
+        },
+        "pages": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/pageItem" }
+        }
+      }
+    },
+    "extraction": {
+      "description": "Design-source call accounting, used for quota estimates and clean stops at rate limits",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calls", "estimate", "limitHitAt"],
+      "properties": {
+        "calls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "byTool"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "byTool": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+          }
+        },
+        "estimate": { "type": ["integer", "null"], "minimum": 0, "description": "Calls estimated for the pending plan" },
+        "limitHitAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+    "status": { "enum": ["pending", "in_progress", "done", "failed", "blocked", "outdated", "skipped"] },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "completedAt": { "$ref": "#/$defs/timestamp" },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "updatedAt"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "updatedAt": { "$ref": "#/$defs/timestamp" },
+        "files": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "dependsOn": {
+          "description": "Ids this item was built from, prefixed by kind: token:<name>, component:<id>, chunk:<id>",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(token|component|chunk|page):[A-Za-z0-9._/-]+$" },
+          "uniqueItems": true
+        },
+        "reason": { "type": "string", "maxLength": 500, "description": "Why the item is failed, blocked or outdated" },
+        "attempts": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pageItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "updatedAt"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "updatedAt": { "$ref": "#/$defs/timestamp" },
+        "files": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "dependsOn": { "type": "array", "items": { "type": "string", "pattern": "^(token|component|chunk|page):[A-Za-z0-9._/-]+$" }, "uniqueItems": true },
+        "reason": { "type": "string", "maxLength": 500 },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "route": { "type": "string", "pattern": "^/" },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "$ref": "#/$defs/status" },
+            "score": { "type": "number", "minimum": 0, "maximum": 100 },
+            "verdict": { "enum": ["ready-for-review", "needs-fixes"] },
+            "report": { "type": "string" },
+            "fixAttempts": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "validatedAt": { "$ref": "#/$defs/timestamp" }
+          }
+        }
+      }
+    }
+  }
+}

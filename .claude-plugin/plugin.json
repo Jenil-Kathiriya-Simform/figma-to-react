@@ -1,0 +1,13 @@
+{
+  "name": "figma-to-react",
+  "displayName": "Figma to React",
+  "version": "0.1.0",
+  "description": "Turn a Figma design into a production-ready React + TypeScript + Vite + Tailwind app: extract tokens, components and pages once, build them step by step, and validate the result against the design.",
+  "author": {
+    "name": "Jenil Kathiriya"
+  },
+  "homepage": "https://github.com/Jenil-Kathiriya-Simform/figma-to-react#readme",
+  "repository": "https://github.com/Jenil-Kathiriya-Simform/figma-to-react",
+  "license": "UNLICENSED",
+  "keywords": ["figma", "react", "typescript", "vite", "tailwind", "design-to-code", "playwright"]
+}

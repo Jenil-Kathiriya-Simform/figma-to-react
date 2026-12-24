@@ -1,0 +1,30 @@
+/*
+ * Design tokens as Tailwind v4 theme variables.
+ *
+ * PLACEHOLDER: /figma-to-react:build-components regenerates this file from
+ * .figma-to-react/tokens.json. Do not edit generated values by hand; change the
+ * design (or tokens.json) and regenerate.
+ */
+@theme {
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-on-surface: #111827;
+  --color-on-surface-muted: #4b5563;
+  --color-border: #d1d5db;
+  --color-primary: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-danger: #b91c1c;
+
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark {
+  --color-surface: #0b1120;
+  --color-surface-muted: #1f2937;
+  --color-on-surface: #f9fafb;
+  --color-on-surface-muted: #d1d5db;
+  --color-border: #374151;
+  --color-primary: #93c5fd;
+  --color-on-primary: #0b1120;
+  --color-danger: #fca5a5;
+}

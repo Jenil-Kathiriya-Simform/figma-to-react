@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figma-to-react/config.schema.json",
+  "title": "Design-to-code project config",
+  "description": "Project-level settings for a generated app. Source-agnostic: the design source is described by source.system, so other design inputs can share this format. Never holds credentials.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "createdAt", "pluginVersion", "project", "framework", "stack", "paths", "source", "viewports"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "pluginVersion": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mode", "packageManager"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 214 },
+        "mode": { "enum": ["scaffolded", "adopted"], "description": "scaffolded = created from the boilerplate; adopted = an existing project" },
+        "packageManager": { "enum": ["npm", "pnpm", "yarn", "bun"] }
+      }
+    },
+    "framework": { "enum": ["react-vite"], "description": "Selects references/frameworks/<framework>.md in the coding-standards skill" },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "styling", "state", "api", "routing", "forms", "lint", "format", "e2e"],
+      "properties": {
+        "language": { "$ref": "#/$defs/stackValue" },
+        "styling": { "$ref": "#/$defs/stackValue" },
+        "state": { "$ref": "#/$defs/stackValue" },
+        "api": { "$ref": "#/$defs/stackValue" },
+        "routing": { "$ref": "#/$defs/stackValue" },
+        "forms": { "$ref": "#/$defs/stackValue" },
+        "lint": { "$ref": "#/$defs/stackValue" },
+        "format": { "$ref": "#/$defs/stackValue" },
+        "e2e": { "$ref": "#/$defs/stackValue" }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "description": "Directories relative to the app root. Commands write generated code only inside these.",
+      "additionalProperties": false,
+      "required": ["src", "components", "pages", "routes", "store", "services", "hooks", "types", "styles", "mocks", "assets", "tokensCss"],
+      "properties": {
+        "src": { "$ref": "#/$defs/relPath" },
+        "components": { "$ref": "#/$defs/relPath" },
+        "pages": { "$ref": "#/$defs/relPath" },
+        "routes": { "$ref": "#/$defs/relPath" },
+        "store": { "$ref": "#/$defs/relPath" },
+        "services": { "$ref": "#/$defs/relPath" },
+        "hooks": { "$ref": "#/$defs/relPath" },
+        "types": { "$ref": "#/$defs/relPath" },
+        "styles": { "$ref": "#/$defs/relPath" },
+        "mocks": { "$ref": "#/$defs/relPath" },
+        "assets": { "$ref": "#/$defs/relPath" },
+        "tokensCss": { "$ref": "#/$defs/relPath" }
+      }
+    },
+    "source": {
+      "description": "The design source. null until a design has been extracted.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["system", "url", "fileRef", "rootRef"],
+          "properties": {
+            "system": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "e.g. figma, html" },
+            "url": { "type": "string", "format": "uri" },
+            "fileRef": { "type": "string", "minLength": 1, "description": "Source-specific file identifier (Figma: file key)" },
+            "rootRef": { "type": ["string", "null"], "description": "Source-specific root node identifier (Figma: node id)" },
+            "fileName": { "type": "string" },
+            "extractedAt": { "type": ["string", "null"], "format": "date-time" }
+          }
+        }
+      ]
+    },
+    "viewports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mobile", "tablet", "desktop"],
+      "properties": {
+        "mobile": { "$ref": "#/$defs/width" },
+        "tablet": { "$ref": "#/$defs/width" },
+        "desktop": { "$ref": "#/$defs/width" }
+      }
+    }
+  },
+  "$defs": {
+    "stackValue": { "type": ["string", "null"], "maxLength": 80, "description": "Detected or chosen tool; null when absent" },
+    "relPath": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$" },
+    "width": { "type": "integer", "minimum": 240, "maximum": 7680 }
+  }
+}
